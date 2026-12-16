@@ -1,0 +1,20 @@
+{
+  "name": "mon-site-tissus",
+  "version": "3.1.0",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "start:postgres": "node server-pg.js"
+  },
+  "dependencies": {
+    "cloudinary": "^2.11.0",
+    "dotenv": "^18.0.1",
+    "express": "^4.18.2",
+    "multer": "^2.4.0",
+    "pg": "^8.23.0"
+  },
+  "description": "Boutique de vêtements ATM — Anani Thop Model",
+  "engines": {
+    "node": ">=22.5.0"
+  }
+}

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="fr">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Connexion — ATM — Anani Thop Model</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="brand.css">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <meta name="theme-color" content="#171512">
+</head>
+
+<body>
+    <main class="auth-page">
+        <div class="auth-card"><a class="brand" href="index.html"><img class="brand-mark" src="image/atm-logo.jpg" alt=""> ATM <b>STORE</b></a>
+            <div id="login-box"><span class="eyebrow dark">ESPACE CLIENT</span>
+                <h1>Bienvenue</h1>
+                <p class="muted">Connectez-vous pour suivre vos commandes et retrouver vos favoris.</p>
+                <form id="login-form"><label>Téléphone ou email<input id="identifiant" required></label><label>Mot de
+                        passe<input id="password" type="password" required></label><button
+                        class="btn btn-primary full-btn">Se connecter</button>
+                    <div id="msg" class="form-msg"></div>
+                </form>
+                <p class="switch-auth">Pas encore de compte ? <button id="show-register" class="link-button">Créer un
+                        compte</button></p>
+            </div>
+            <div id="register-box" style="display:none"><span class="eyebrow dark">NOUVEAU CLIENT</span>
+                <h1>Créer mon compte</h1>
+                <form id="register-form"><label>Nom complet<input id="rnom" required></label><label>Téléphone<input
+                            id="rtel" required></label><label>Email (optionnel)<input id="remail"
+                            type="email"></label><label>Mot de passe<input id="rpass" type="password" minlength="8"
+                            required></label><button class="btn btn-primary full-btn">Créer mon compte</button>
+                    <div id="rmsg" class="form-msg"></div>
+                </form>
+                <p class="switch-auth">Déjà un compte ? <button id="show-login" class="link-button">Se
+                        connecter</button></p>
+            </div><a href="index.html" class="back-link">← Retour à la boutique</a>
+        </div>
+    </main>
+    <script src="auth.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ImmoAzur — Trouvez votre bien idéal</title>
+  <meta name="description" content="ImmoAzur, votre agence immobilière. Découvrez nos maisons, appartements et villas à vendre ou à louer partout en France.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#" class="logo" aria-label="ImmoAzur accueil">Immo<span>Azur</span></a>
+      <button class="nav-toggle" aria-expanded="false" aria-controls="main-nav" aria-label="Ouvrir le menu">
+        <span></span><span></span><span></span>
+      </button>
+      <nav id="main-nav" class="main-nav">
+        <a href="#biens">Nos biens</a>
+        <a href="#services">Services</a>
+        <a href="#apropos">À propos</a>
+        <a href="#contact" class="btn btn-small">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-overlay"></div>
+      <div class="container hero-content">
+        <p class="eyebrow">Agence immobilière en France</p>
+        <h1>Trouvez le bien qui vous ressemble</h1>
+        <p class="hero-sub">Maisons, appartements et villas sélectionnés avec soin pour votre projet de vie.</p>
+        <form id="search-form" class="search-bar" role="search">
+          <label>
+            <span>Type</span>
+            <select id="filter-type" name="type">
+              <option value="tous">Tous</option>
+              <option value="vente">Vente</option>
+              <option value="location">Location</option>
+            </select>
+          </label>
+          <label>
+            <span>Ville</span>
+            <select id="filter-city" name="city">
+              <option value="toutes">Toutes</option>
+            </select>
+          </label>
+          <label>
+            <span>Budget max</span>
+            <select id="filter-budget" name="budget">
+              <option value="tous">Tous</option>
+              <option value="150000">150 000 €</option>
+              <option value="300000">300 000 €</option>
+              <option value="500000">500 000 €</option>
+              <option value="800000">800 000 €</option>
+              <option value="1200000">1 200 000 €</option>
+            </select>
+          </label>
+          <button type="submit" class="btn">Rechercher</button>
+        </form>
+      </div>
+    </section>
+
+    <section id="biens" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Sélection</p>
+            <h2>Nos biens à la une</h2>
+          </div>
+          <p id="results-count" class="results-count"></p>
+        </div>
+        <div id="listings" class="grid" aria-live="polite"></div>
+        <p id="no-results" class="no-results" hidden>Aucun bien ne correspond à vos critères. Essayez d'élargir votre recherche.</p>
+      </div>
+    </section>
+
+    <section id="services" class="section section-alt">
+      <div class="container">
+        <div class="section-head center">
+          <p class="eyebrow">Accompagnement</p>
+          <h2>Nos services</h2>
+        </div>
+        <div class="services-grid">
+          <article class="service-card">
+            <div class="icon" aria-hidden="true">🏠</div>
+            <h3>Achat & Vente</h3>
+            <p>Estimation, mise en valeur et accompagnement complet pour vendre ou acheter au meilleur prix.</p>
+          </article>
+          <article class="service-card">
+            <div class="icon" aria-hidden="true">🔑</div>
+            <h3>Location & Gestion</h3>
+            <p>Recherche de locataires, rédaction de baux et gestion locative sereine pour les propriétaires.</p>
+          </article>
+          <article class="service-card">
+            <div class="icon" aria-hidden="true">📐</div>
+            <h3>Conseil & Financement</h3>
+            <p>Analyse de votre projet et mise en relation avec nos partenaires pour optimiser votre financement.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="apropos" class="section">
+      <div class="container about">
+        <div class="about-text">
+          <p class="eyebrow">À propos</p>
+          <h2>Une agence de confiance, proche de vous</h2>
+          <p>Depuis plus de 15 ans, ImmoAzur accompagne particuliers et investisseurs dans leurs projets immobiliers. Notre équipe locale sélectionne chaque bien avec exigence pour vous garantir transparence, réactivité et sérénité à chaque étape.</p>
+          <ul class="stats">
+            <li><strong>15+</strong><span>années d'expérience</span></li>
+            <li><strong>1 200+</strong><span>biens vendus</span></li>
+            <li><strong>98%</strong><span>clients satisfaits</span></li>
+          </ul>
+        </div>
+        <div class="about-media" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <section id="contact" class="section section-alt">
+      <div class="container contact">
+        <div class="contact-info">
+          <p class="eyebrow">Contact</p>
+          <h2>Parlons de votre projet</h2>
+          <p>Un conseiller vous répond sous 24h pour organiser une visite ou estimer votre bien.</p>
+          <ul class="contact-list">
+            <li><strong>Adresse :</strong> 12 Avenue du Littoral, 06000 Nice</li>
+            <li><strong>Téléphone :</strong> <a href="tel:+33493000000">04 93 00 00 00</a></li>
+            <li><strong>Email :</strong> <a href="mailto:contact@immoazur.fr">contact@immoazur.fr</a></li>
+          </ul>
+        </div>
+        <form id="contact-form" class="contact-form">
+          <label>Nom complet
+            <input type="text" name="name" required placeholder="Votre nom">
+          </label>
+          <label>Email
+            <input type="email" name="email" required placeholder="vous@exemple.fr">
+          </label>
+          <label>Message
+            <textarea name="message" rows="5" required placeholder="Décrivez votre projet..."></textarea>
+          </label>
+          <button type="submit" class="btn">Envoyer le message</button>
+          <p id="form-status" class="form-status" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>&copy; <span id="year"></span> ImmoAzur. Tous droits réservés.</p>
+      <div class="footer-links">
+        <a href="#">Mentions légales</a>
+        <a href="#">Confidentialité</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

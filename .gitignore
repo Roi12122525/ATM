@@ -1,0 +1,10 @@
+node_modules/
+.env
+.env.*
+!.env.example
+*.log
+tissus.db
+tissus.db.old
+*.db
+*.db-*
+*.db.*

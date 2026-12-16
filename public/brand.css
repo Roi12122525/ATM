@@ -1,0 +1,21 @@
+.brand .brand-mark {
+    display: block;
+    flex: 0 0 auto;
+    width: 42px;
+    height: 56px;
+    border: 0;
+    border-radius: 0;
+    background: #050505;
+    object-fit: contain;
+    object-position: center;
+}
+
+.admin-brand .brand-mark {
+    border: 1px solid rgba(255, 255, 255, .3);
+}
+
+@media (max-width: 750px) {
+    .home-page #main-nav {
+        top: 74px;
+    }
+}

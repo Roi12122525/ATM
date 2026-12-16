@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="fr">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Panier & commande — ATM — Anani Thop Model</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="brand.css">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <meta name="theme-color" content="#171512">
+</head>
+
+<body>
+    <header class="site-header">
+        <div class="nav-inner"><a class="brand" href="index.html"><img class="brand-mark" src="image/atm-logo.jpg" alt=""> ATM <b>STORE</b></a>
+            <nav><a href="index.html#catalogue">← Continuer mes achats</a><a href="compte.html">👤 Compte</a></nav>
+        </div>
+    </header>
+    <main class="recap-commande"><span class="eyebrow dark">VOTRE COMMANDE</span>
+        <h1 class="page-title">Votre panier</h1>
+        <div id="contenu-panier"></div>
+        <div id="formulaire-livraison" class="form-livraison" style="display:none">
+            <h2>Informations de livraison</h2>
+            <div class="info-livraison">📦 Livraison estimée sous 2 à 3 jours ouvrés — <strong
+                    id="date-livraison"></strong></div>
+            <form id="form-commande"><label>Nom complet *<input type="text" id="nom_client" required
+                        autocomplete="name"></label><label>Téléphone *<input type="tel" id="telephone" required
+                        autocomplete="tel" placeholder="+228 ..."></label><label>Adresse de livraison *<textarea
+                        id="adresse" rows="2" required></textarea></label><label>Ville<input type="text"
+                        id="ville"></label><label>Notes (optionnel)<textarea id="notes" rows="2"
+                        placeholder="Ex. livrer le matin..."></textarea></label><button type="submit"
+                    class="btn-commander">✓ Valider ma commande</button></form>
+            <div class="separateur-ou">OU</div><button type="button" id="btn-whatsapp-commande"
+                class="btn-whatsapp-commande">💬 Commander via WhatsApp</button>
+            <p class="muted center">Suivez l'évolution de votre commande dans <a href="compte.html">Mon compte</a>.</p>
+            </p>
+        </div>
+    </main>
+    <div id="toast" class="toast"></div>
+    <script src="panier.js"></script>
+    <script src="commande.js"></script>
+</body>
+
+</html>

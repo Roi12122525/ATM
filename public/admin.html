@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="fr">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Administration — ATM — Anani Thop Model</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="brand.css">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <meta name="theme-color" content="#171512">
+    <script src="https://upload-widget.cloudinary.com/global/all.js" type="text/javascript"></script>
+</head>
+
+<body>
+    <div id="login-view">
+        <div class="login-card"><span class="eyebrow dark">ESPACE PRIVÉ</span>
+            <h1>Administration</h1>
+            <p>Connectez-vous pour gérer toute la boutique.</p>
+            <form id="login-form"><label>Identifiant<input id="admin-identifiant" autocomplete="username"
+                        required></label><label>Mot de passe<input id="admin-password" type="password" required
+                        autocomplete="current-password"></label><button class="btn btn-primary full-btn">Se
+                    connecter</button>
+                <div id="login-message" class="form-msg"></div>
+            </form><a href="index.html" class="back-link">← Retour à la boutique</a>
+        </div>
+    </div>
+    <div id="app-view" style="display:none">
+        <header class="admin-header">
+            <div class="nav-inner"><a class="brand admin-brand" href="index.html"><img class="brand-mark" src="image/atm-logo.jpg" alt=""> ANANI THOP MODEL</a>
+                <div><span id="admin-name"></span> <button id="logout" class="admin-btn danger">Déconnexion</button>
+                </div>
+            </div>
+        </header>
+        <main class="admin-wrap">
+            <div class="admin-top">
+                <div><span class="eyebrow dark">TABLEAU DE BORD</span>
+                    <h1>Gestion de la boutique</h1>
+                </div><a class="btn btn-outline" href="index.html">Voir la boutique</a>
+            </div>
+            <div id="stats" class="stats"></div>
+            <div id="order-counts" class="order-counts"></div>
+            <div class="tabs"><button class="tab active" data-tab="produits">🧵 Produits</button><button class="tab"
+                    data-tab="commandes">📦 Commandes</button><button class="tab" data-tab="clients">👥
+                    Clients</button><button class="tab" data-tab="categories">🏷️ Catégories</button><button
+                    class="tab super-only" data-tab="admins">👨‍💼 Administrateurs</button><button class="tab"
+                    data-tab="securite">🔐 Sécurité</button></div>
+            <section id="tab-produits">
+                <div class="form-card">
+                    <h2>Ajouter / modifier un produit</h2>
+                    <form id="form-tissu" class="form-grid"><label>Nom *<input id="nom"
+                                required></label><label>Catégorie<input id="categorie"
+                                placeholder="Wax, Bazin..."></label><label>Prix normal (FCFA)<input id="prix"
+                                type="number" min="0" required></label><label>Prix promotionnel<input
+                                id="promotion_prix" type="number" min="0"></label><label>Stock (0 = non géré)<input
+                                id="stock" type="number" min="0" value="0"></label><label>Couleur<input id="couleur"
+                                placeholder="Bleu, rouge..."></label><label>Référence<input id="reference"
+                                placeholder="Ex. WAX-001"></label>
+
+                        <!-- ===== CHAMP IMAGE MODIFIÉ (bouton upload + aperçu) ===== -->
+                        <label>Image (URL ou chemin)
+                            <div style="display:flex;gap:8px;align-items:center;">
+                                <input id="image" placeholder="images/wax.jpg ou https://..." style="flex:1;">
+                                <button type="button" id="upload-image-btn" class="btn btn-outline"
+                                    style="white-space:nowrap;">📸 Uploader</button>
+                            </div>
+                            <small id="upload-status" class="muted" style="display:block;margin-top:4px;"></small>
+                            <img id="image-preview" alt=""
+                                style="display:none;max-width:120px;margin-top:8px;border-radius:6px;">
+                        </label>
+                        <!-- ===== FIN CHAMP IMAGE ===== -->
+
+                        <label class="check"><input id="est_nouveau" type="checkbox"> Marquer comme
+                            nouveauté</label><label class="check"><input id="actif" type="checkbox" checked> Visible sur
+                            la boutique</label><label class="full">Description<textarea id="description"
+                                rows="3"></textarea></label>
+                        <div class="full"><button class="btn btn-primary" type="submit" id="save-product">＋ Ajouter le
+                                produit</button><button type="button" id="cancel-edit" class="btn btn-outline"
+                                style="display:none">Annuler</button><span id="message"></span></div>
+                    </form>
+                </div>
+                <div class="admin-list">
+                    <div class="list-head">
+                        <h2>Catalogue</h2><input id="product-search" placeholder="Rechercher...">
+                    </div>
+                    <div id="liste-admin"></div>
+                </div>
+            </section>
+            <section id="tab-commandes" style="display:none">
+                <div class="form-card">
+                    <div class="list-head">
+                        <h2>Commandes</h2><select id="order-filter">
+                            <option value="">Toutes</option>
+                            <option value="en_attente">En attente</option>
+                            <option value="confirmee">Confirmées</option>
+                            <option value="preparation">En préparation</option>
+                            <option value="livraison">En livraison</option>
+                            <option value="livree">Livrées</option>
+                            <option value="terminee">Terminées</option>
+                            <option value="annulee">Annulées</option>
+                        </select>
+                    </div>
+                    <div id="liste-commandes"></div>
+                </div>
+            </section>
+            <section id="tab-categories" style="display:none">
+                <div class="form-card">
+                    <h2>Catégories</h2>
+                    <form id="category-form" class="inline-form"><input id="cat-name" placeholder="Nouvelle catégorie"
+                            required><button class="btn btn-primary">Ajouter</button></form>
+                    <div id="liste-categories"></div>
+                </div>
+            </section>
+            <section id="tab-clients" style="display:none">
+                <div class="form-card">
+                    <h2>Clients</h2>
+                    <div id="liste-clients"></div>
+                </div>
+            </section>
+            <section id="tab-admins" style="display:none">
+                <div class="form-card">
+                    <h2>Administrateurs</h2>
+                    <form id="admin-form" class="form-grid"><label>Nom<input id="an"
+                                required></label><label>Identifiant<input id="ai" required></label><label>Mot de
+                            passe<input id="ap" type="password" minlength="12" required></label><label>Rôle<select
+                                id="ar">
+                                <option value="gestionnaire">Gestionnaire</option>
+                                <option value="super_admin">Super Admin</option>
+                            </select></label>
+                        <div><button class="btn btn-primary">Créer</button></div>
+                    </form>
+                    <div id="liste-admins"></div>
+                </div>
+            </section>
+            <section id="tab-securite" style="display:none">
+                <div class="form-card">
+                    <h2>🔐 Sécurité de mon compte</h2>
+                    <p class="muted">Changez régulièrement le mot de passe de votre compte administrateur. Après le
+                        changement, vous serez déconnecté.</p>
+                    <form id="admin-password-form" class="form-grid"><label>Ancien mot de passe<input
+                                id="old-admin-password" type="password" autocomplete="current-password"
+                                required></label><label>Nouveau mot de passe<input id="new-admin-password"
+                                type="password" minlength="12" autocomplete="new-password"
+                                required></label><label>Confirmer le nouveau mot de passe<input
+                                id="confirm-admin-password" type="password" minlength="12" autocomplete="new-password"
+                                required></label>
+                        <div><button class="btn btn-primary">Changer le mot de passe</button><span id="security-message"
+                                class="form-msg"></span></div>
+                    </form>
+                </div>
+            </section>
+        </main>
+    </div>
+    <div id="toast" class="toast"></div>
+    <script src="admin.js"></script>
+</body>
+
+</html>
