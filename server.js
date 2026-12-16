@@ -13,10 +13,21 @@ const ADMIN_NAME = cleanEnv(process.env.ADMIN_NAME, 'Administrateur');
 const ADMIN_PASSWORD = cleanEnv(process.env.ADMIN_PASSWORD, '');
 const SESSION_TTL_MS = 8 * 60 * 60 * 1000;
 const CLIENT_SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
-const DB_PATH = process.env.DB_PATH || path.join(__dirname, 'tissus.db');
 const fs = require('fs');
-fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
-const bundledDb = path.join(__dirname, 'tissus.db');
+const DB_PATH_DEFAULT = path.join(__dirname, 'tissus.db');
+let DB_PATH = process.env.DB_PATH || DB_PATH_DEFAULT;
+try {
+  fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
+} catch (err) {
+  if (DB_PATH !== DB_PATH_DEFAULT && ['EACCES', 'EPERM', 'ENOENT', 'EROFS'].includes(err.code)) {
+    console.warn(`[DB] Impossible d'utiliser ${DB_PATH} (${err.code}). Vérifiez le disque persistant Render (monté sur /var/data). Repli sur ${DB_PATH_DEFAULT} : données NON persistantes sans disque.`);
+    DB_PATH = DB_PATH_DEFAULT;
+    fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
+  } else {
+    throw err;
+  }
+}
+const bundledDb = DB_PATH_DEFAULT;
 if (path.resolve(DB_PATH) !== path.resolve(bundledDb) && !fs.existsSync(DB_PATH) && fs.existsSync(bundledDb)) {
   fs.copyFileSync(bundledDb, DB_PATH);
 }
