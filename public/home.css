@@ -749,14 +749,44 @@
     font-weight: 400;
 }
 
+.home-page .carte .contenu {
+    padding: 18px 18px 20px;
+}
+
+.home-page .carte .description {
+    line-height: 1.6;
+}
+
+.home-page .barre-filtres input,
+.home-page .barre-filtres select,
+.home-page .search-box {
+    min-height: 48px;
+}
+
+.home-page .product-peek {
+    box-shadow: inset 1px 0 0 rgba(0,0,0,.04);
+}
+
+.home-page .story-card-content p {
+    max-width: 62ch;
+}
+
 .home-page .btn-panier {
     border: 1px solid var(--atm-ink);
     border-radius: 0;
     background: var(--atm-ink);
 }
 
+.home-page .btn-panier {
+    min-height: 46px;
+    letter-spacing: .02em;
+    transition: background-color .18s ease, transform .18s ease, box-shadow .18s ease;
+}
+
 .home-page .btn-panier:hover {
     background: var(--atm-blue);
+    transform: translateY(-1px);
+    box-shadow: 0 10px 20px rgba(23,72,200,.18);
 }
 
 .home-page .btn-panier.ajoute {
@@ -1132,4 +1162,78 @@
         animation-iteration-count: 1 !important;
         transition-duration: .01ms !important;
     }
+}
+
+/* Modern typography pass (no background changes) */
+.home-page{
+    font-family:"Plus Jakarta Sans","Atkinson Hyperlegible",Arial,sans-serif;
+    letter-spacing:-.005em;
+}
+.home-page .brand,
+.home-page .brand-mark,
+.home-page .brand-name small,
+.stack-titlebar,
+.card-titlebar,
+.peek-windowbar,
+.stack-index h2,
+.story-card-index,
+.index-catalogue,
+.story-rail,
+.welcome-card h1,
+.welcome-name,
+.pixel-button,
+.peek-details h2,
+.story-heading h2,
+.home-page .section-head h2,
+.home-page .contact-section h2,
+.story-card-content h3,
+.movement-line,
+.home-page .carte h3,
+.home-page .product-image-placeholder,
+.home-page .home-footer strong,
+.home-page .menu-toggle{
+    font-family:"Plus Jakarta Sans","Atkinson Hyperlegible",Arial,sans-serif;
+}
+.home-page .brand{font-size:1rem;font-weight:700;letter-spacing:-.01em}
+.home-page .brand-mark{font-size:1rem;font-weight:800;letter-spacing:.02em}
+.home-page .brand-name small{font-size:.68rem;font-weight:700;letter-spacing:.14em}
+.home-page #main-nav{font-size:.86rem;font-weight:600;letter-spacing:0}
+.stack-titlebar,.card-titlebar,.peek-windowbar{font-size:.9rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.stack-window-mark{font-size:.72rem;font-weight:800;letter-spacing:.04em}
+.stack-window-state{font-size:.76rem;font-weight:600;letter-spacing:.08em}
+.stack-index h2{font-size:1.1rem;font-weight:700;letter-spacing:-.01em}
+.story-rail{font-size:1rem;font-weight:600}
+.story-rail a span{font-size:.78rem;line-height:1.45}
+.index-catalogue{font-size:.96rem;font-weight:700;letter-spacing:-.01em}
+.welcome-card h1{font-size:clamp(2.4rem,5.2vw,4.4rem);font-weight:800;line-height:.96;letter-spacing:-.04em;max-width:12ch}
+.welcome-name{font-size:.9rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.welcome-copy{font-size:1.05rem;line-height:1.75;max-width:52ch}
+.welcome-actions{gap:18px 20px}
+.pixel-button{font-size:1rem;font-weight:700;letter-spacing:-.005em;min-height:50px;padding:12px 20px}
+.story-action{font-size:.96rem}
+.welcome-footnote{font-size:.86rem;line-height:1.7}
+.peek-details h2{font-size:1.35rem;font-weight:700;letter-spacing:-.02em}
+.peek-category{font-size:.72rem;font-weight:700;letter-spacing:.1em}
+.peek-price{font-size:1rem}
+.story-heading h2,.home-page .section-head h2,.home-page .contact-section h2{font-weight:800;letter-spacing:-.035em;line-height:1.02}
+.story-heading p{font-size:1rem;line-height:1.75}
+.story-card-index{font-size:1rem;font-weight:600}
+.story-card-content h3{font-size:clamp(2rem,3.6vw,3.1rem);font-weight:800;letter-spacing:-.035em;line-height:1}
+.story-card-content p{font-size:1rem;line-height:1.8}
+.movement-line{font-size:1rem;font-weight:700;letter-spacing:-.01em}
+.movement-line span{font-weight:600}
+.home-page .carte h3{font-size:1.18rem;font-weight:700;letter-spacing:-.02em;line-height:1.25}
+.home-page .categorie{font-weight:700;letter-spacing:.03em}
+.home-page .btn-panier{font-size:.9rem;font-weight:700}
+.home-page .result-count{font-size:.88rem}
+.home-page .contact-section p{font-size:1.02rem;line-height:1.75}
+.home-page .home-footer strong{font-size:1rem;font-weight:800;letter-spacing:-.01em}
+.home-page .menu-toggle{font-size:.88rem;font-weight:700;letter-spacing:.04em}
+@media (max-width: 750px){
+  .welcome-card h1{max-width:none;font-size:clamp(2rem,9vw,3.2rem)}
+  .home-page #main-nav{font-size:.92rem}
+}
+@media (max-width: 480px){
+  .brand-name strong{font-size:1rem}
+  .welcome-card h1{font-size:clamp(1.85rem,8.8vw,2.7rem)}
 }
