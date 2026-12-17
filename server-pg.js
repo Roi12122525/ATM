@@ -14,7 +14,20 @@ const IS_PRODUCTION =
   process.env.RENDER === 'true';
 
 function cleanEnv(v, fallback = '') {
-  return String(v ?? fallback).trim();
+  let value = String(v ?? fallback).trim();
+
+  // Retire d'éventuels guillemets collés lors d'un copier-coller dans Render.
+  if (
+    value.length >= 2 &&
+    (
+      (value.startsWith('"') && value.endsWith('"')) ||
+      (value.startsWith("'") && value.endsWith("'"))
+    )
+  ) {
+    value = value.slice(1, -1).trim();
+  }
+
+  return value;
 }
 
 const NUMERO_WHATSAPP = cleanEnv(
@@ -47,10 +60,9 @@ const CLIENT_SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
-
-  ssl: {
-    rejectUnauthorized: false
-  }
+  ssl: process.env.DATABASE_URL && !/localhost|127\.0\.0\.1/.test(process.env.DATABASE_URL)
+    ? { rejectUnauthorized: false }
+    : false
 });
 
 pool.on('error', (err) => {
@@ -3187,6 +3199,128 @@ app.post(
 
 
 /* =========================================================
+   MODIFIER UNE CATÉGORIE
+   ========================================================= */
+
+app.put(
+  '/api/admin/categories/:id',
+  requireAdmin,
+  async (req, res) => {
+
+    const nom = clean(req.body.nom, 80);
+
+    if (!nom) {
+      return res.status(400).json({
+        erreur:
+          'Le nom de la catégorie est obligatoire.'
+      });
+    }
+
+    let client;
+
+    try {
+
+      client = await pool.connect();
+
+      await client.query('BEGIN');
+
+      const oldResult =
+        await client.query(
+          `
+          SELECT nom
+          FROM categories
+          WHERE id = $1
+          `,
+          [req.params.id]
+        );
+
+      if (oldResult.rows.length === 0) {
+        await client.query('ROLLBACK');
+
+        return res.status(404).json({
+          erreur: 'Catégorie introuvable.'
+        });
+      }
+
+      const oldNom = oldResult.rows[0].nom;
+
+      const existing =
+        await client.query(
+          `
+          SELECT id
+          FROM categories
+          WHERE LOWER(nom) = LOWER($1)
+            AND id <> $2
+          LIMIT 1
+          `,
+          [nom, req.params.id]
+        );
+
+      if (existing.rows.length > 0) {
+        await client.query('ROLLBACK');
+
+        return res.status(409).json({
+          erreur: 'Cette catégorie existe déjà.'
+        });
+      }
+
+      await client.query(
+        `
+        UPDATE categories
+        SET nom = $1
+        WHERE id = $2
+        `,
+        [nom, req.params.id]
+      );
+
+      await client.query(
+        `
+        UPDATE tissus
+        SET categorie = $1
+        WHERE categorie = $2
+        `,
+        [nom, oldNom]
+      );
+
+      await client.query('COMMIT');
+
+      res.json({ succes: true });
+
+    } catch (error) {
+
+      if (client) {
+        try {
+          await client.query('ROLLBACK');
+        } catch (_) {}
+      }
+
+      console.error(
+        '[UPDATE CATEGORY ERROR]',
+        error
+      );
+
+      if (error.code === '23505') {
+        return res.status(409).json({
+          erreur: 'Cette catégorie existe déjà.'
+        });
+      }
+
+      res.status(500).json({
+        erreur:
+          'Impossible de modifier la catégorie.'
+      });
+
+    } finally {
+
+      if (client) {
+        client.release();
+      }
+    }
+  }
+);
+
+
+/* =========================================================
    SUPPRIMER UNE CATÉGORIE
    ========================================================= */
 
@@ -3942,6 +4076,43 @@ app.post(
 
 
 /* =========================================================
+   CHANGEMENT MOT DE PASSE ADMIN
+   ========================================================= */
+
+app.put('/api/admin/password', requireAdmin, async (req, res) => {
+  try {
+    const oldPassword = String(req.body.ancien_mot_de_passe || '');
+    const nextPassword = String(req.body.nouveau_mot_de_passe || '');
+    if (nextPassword.length < 12) return res.status(400).json({ erreur: 'Le nouveau mot de passe doit contenir au moins 12 caractères.' });
+    const r = await pool.query('SELECT mot_de_passe FROM admin_users WHERE id=$1 AND actif=1', [req.auth.id]);
+    const a = r.rows[0];
+    if (!a || !(await verifyPassword(oldPassword, a.mot_de_passe))) return res.status(401).json({ erreur: 'Ancien mot de passe incorrect.' });
+    const hash = await hashPassword(nextPassword);
+    await pool.query('UPDATE admin_users SET mot_de_passe=$1 WHERE id=$2', [hash, req.auth.id]);
+    const sid = cookieSession(req, 'admin_session');
+    await destroySession(sid);
+    setSessionCookie(res, 'admin_session', '', 0);
+    res.json({ succes: true });
+  } catch (error) {
+    console.error('[ADMIN PASSWORD ERROR]', error);
+    res.status(500).json({ erreur: 'Impossible de changer le mot de passe.' });
+  }
+});
+
+/* =========================================================
+   NOTIFICATIONS ADMIN (COMPTEUR)
+   ========================================================= */
+app.get('/api/admin/notifications', requireAdmin, async (req, res) => {
+  try {
+    const r = await pool.query('SELECT COUNT(*)::int AS n FROM notifications WHERE lu=0');
+    res.json({ n: r.rows[0]?.n || 0 });
+  } catch (error) {
+    console.error('[ADMIN NOTIFICATIONS ERROR]', error);
+    res.status(500).json({ erreur: 'Impossible de charger les notifications.' });
+  }
+});
+
+/* =========================================================
    INFORMATIONS SUR L'ADMIN CONNECTÉ
    ========================================================= */
 
@@ -4007,19 +4178,104 @@ app.get(
    DÉMARRAGE DU SERVEUR
    ========================================================= */
 
+app.get('/admin', (req, res) => res.sendFile(path.join(__dirname, 'public', 'admin.html')));
+app.use('/api', (req, res) => res.status(404).json({ erreur: 'Route API introuvable' }));
+app.use((err, req, res, next) => { console.error('[ERROR]', err); if (res.headersSent) return next(err); res.status(500).json({ erreur: 'Une erreur interne est survenue.' }); });
+
+async function ensureSchema() {
+  await pool.query(`
+      CREATE TABLE IF NOT EXISTS tissus (
+        id INTEGER GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+        nom TEXT NOT NULL,
+        description TEXT,
+        prix INTEGER DEFAULT 0,
+        categorie TEXT,
+        image TEXT,
+        stock INTEGER DEFAULT 0,
+        date_ajout TEXT NOT NULL,
+        couleur TEXT DEFAULT '',
+        reference TEXT DEFAULT '',
+        promotion_prix INTEGER,
+        est_nouveau INTEGER DEFAULT 0,
+        actif INTEGER DEFAULT 1
+      );
+      CREATE TABLE IF NOT EXISTS commandes (
+        id INTEGER GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+        client_id INTEGER,
+        nom_client TEXT NOT NULL,
+        telephone TEXT NOT NULL,
+        adresse TEXT NOT NULL,
+        ville TEXT,
+        notes TEXT,
+        articles TEXT NOT NULL,
+        total INTEGER DEFAULT 0,
+        statut TEXT DEFAULT 'en_attente',
+        date_commande TEXT NOT NULL,
+        date_modification TEXT
+      );
+      CREATE TABLE IF NOT EXISTS utilisateurs (
+        id INTEGER GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+        nom TEXT NOT NULL,
+        telephone TEXT UNIQUE NOT NULL,
+        email TEXT UNIQUE,
+        mot_de_passe TEXT NOT NULL,
+        role TEXT DEFAULT 'client',
+        actif INTEGER DEFAULT 1,
+        date_creation TEXT NOT NULL
+      );
+      CREATE TABLE IF NOT EXISTS notifications (
+        id INTEGER GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+        client_id INTEGER NOT NULL,
+        commande_id INTEGER,
+        message TEXT NOT NULL,
+        lu INTEGER DEFAULT 0,
+        date_creation TEXT NOT NULL
+      );
+      CREATE TABLE IF NOT EXISTS admin_users (
+        id INTEGER GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+        nom TEXT NOT NULL,
+        identifiant TEXT UNIQUE NOT NULL,
+        mot_de_passe TEXT NOT NULL,
+        role TEXT DEFAULT 'gestionnaire',
+        actif INTEGER DEFAULT 1,
+        date_creation TEXT NOT NULL
+      );
+      CREATE TABLE IF NOT EXISTS categories (
+        id INTEGER GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+        nom TEXT UNIQUE NOT NULL,
+        actif INTEGER DEFAULT 1
+      );
+      CREATE TABLE IF NOT EXISTS sessions (
+        id INTEGER GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+        token_hash TEXT UNIQUE NOT NULL,
+        type TEXT NOT NULL,
+        user_id INTEGER NOT NULL,
+        role TEXT NOT NULL,
+        nom TEXT NOT NULL,
+        expires_at BIGINT NOT NULL,
+        date_creation TEXT NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS idx_tissus_categorie ON tissus(categorie);
+      CREATE INDEX IF NOT EXISTS idx_tissus_actif ON tissus(actif);
+      CREATE INDEX IF NOT EXISTS idx_commandes_client_id ON commandes(client_id);
+      CREATE INDEX IF NOT EXISTS idx_commandes_statut ON commandes(statut);
+      CREATE INDEX IF NOT EXISTS idx_notifications_client_id ON notifications(client_id);
+      CREATE INDEX IF NOT EXISTS idx_sessions_token_hash ON sessions(token_hash);
+  `);
+}
+
 async function startServer() {
-
   try {
+    if (!process.env.DATABASE_URL) {
+      throw new Error(
+        'DATABASE_URL manquant. Reliez une base Render PostgreSQL au service ou définissez DATABASE_URL.'
+      );
+    }
 
-    /* Vérifier PostgreSQL */
-
-    await pool.query(
-      'SELECT NOW()'
-    );
-
-    console.log(
-      '✅ Connexion PostgreSQL OK'
-    );
+    await pool.query('SELECT NOW()');
+    console.log('Connexion PostgreSQL OK');
+    await ensureSchema();
+    console.log('Schéma PostgreSQL prêt');
 
 
     /* Vérifier l'existence d'un admin */
@@ -4058,11 +4314,11 @@ async function startServer() {
 
 
       if (
-        ADMIN_PASSWORD.length < 8
+        ADMIN_PASSWORD.length < 12
       ) {
 
         throw new Error(
-          'ADMIN_PASSWORD doit contenir au moins 8 caractères.'
+          'ADMIN_PASSWORD doit contenir au moins 12 caractères.'
         );
       }
 
@@ -4121,6 +4377,7 @@ async function startServer() {
 
     app.listen(
       PORT,
+      '0.0.0.0',
       () => {
 
         console.log('');

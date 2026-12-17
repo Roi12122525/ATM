@@ -15,6 +15,14 @@ $env:WHATSAPP_NUMBER="228XXXXXXXX"
 npm start
 ```
 
+`npm start` lance `server.js` avec SQLite (`./tissus.db`). Pour utiliser PostgreSQL, renseignez `DATABASE_URL` dans `.env` (voir `.env.example`) puis lancez :
+
+```powershell
+npm run start:postgres
+```
+
+Le serveur PostgreSQL (`server-pg.js`) crée automatiquement les tables et index manquants au démarrage.
+
 Puis ouvrir `http://localhost:3000`.
 
 - Boutique : `/`
@@ -32,18 +40,61 @@ Il n'existe plus de mot de passe par défaut. Si la table des administrateurs es
 
 Après le premier démarrage, le mot de passe peut être changé depuis l'onglet **Sécurité** de l'administration.
 
-## Mise en ligne Render
+## Mise en ligne Render (offre gratuite, sans carte bancaire)
 
-Le dépôt contient un `render.yaml` prêt pour un Web Service Node.js avec SQLite sur un disque persistant monté sur `/var/data`. La persistance est indispensable pour conserver les commandes, comptes et produits entre redéploiements. Render indique que les fichiers sont éphémères sans disque persistant et que les disques persistants sont disponibles sur les services payants ; un disque impose une seule instance et de courts arrêts lors des redéploiements.
+Le dépôt contient un `render.yaml` prêt pour l'offre gratuite de Render :
 
-Variables secrètes à renseigner dans Render :
+- un **Web Service gratuit** (`plan: free`, sans disque persistant) qui démarre avec `npm run start:postgres` ;
+- une **base Render Postgres gratuite** (`plan: free`, région `oregon`) reliée au service par la variable `DATABASE_URL`.
 
-- `WHATSAPP_NUMBER`
-- `ADMIN_IDENTIFIANT`
-- `ADMIN_NAME`
-- `ADMIN_PASSWORD`
+Les produits, commandes, comptes clients, administrateurs et sessions sont enregistrés dans PostgreSQL : ils survivent aux redéploiements, aux redémarrages et à la mise en veille du service. Les fichiers du service Render restent éphémères (les images doivent être des URL ou être hébergées ailleurs).
+
+### Méthode 1 — Blueprint (recommandé)
+
+1. Pousser ce dépôt sur GitHub (`main`).
+2. Dans le dashboard Render : **New > Blueprint**, sélectionner le dépôt `Roi12122525/ATM`.
+3. Renseigner les variables demandées (`sync: false`) :
+   - `WHATSAPP_NUMBER` : `22893885659`
+   - `ADMIN_IDENTIFIANT` : `admin`
+   - `ADMIN_NAME` : `Administrateur`
+   - `ADMIN_PASSWORD` : votre mot de passe administrateur (12 caractères minimum, sans guillemets)
+4. Appliquer : Render crée la base Postgres gratuite et le Web Service gratuit. Aucun disque ni plan payant n'est demandé, donc aucune information bancaire n'est nécessaire.
+
+### Méthode 2 — Manuelle
+
+1. Dans Render : **New > Postgres**, choisir le plan **Free** et la région **Oregon**. Copier l'**Internal Database URL**.
+2. **New > Web Service** depuis le dépôt GitHub, choisir le plan **Free** et la région **Oregon** :
+   - Build Command : `npm ci`
+   - Start Command : `npm run start:postgres`
+   - Health Check Path : `/health`
+3. Variables d'environnement du Web Service :
+   - `NODE_ENV` = `production`
+   - `DATABASE_URL` = l'Internal Database URL de la base créée (ou la connection string fournie par Render)
+   - `WHATSAPP_NUMBER` = `22893885659`
+   - `ADMIN_IDENTIFIANT` = `admin`
+   - `ADMIN_NAME` = `Administrateur`
+   - `ADMIN_PASSWORD` = votre mot de passe administrateur (12 caractères minimum)
+4. Déployer puis vérifier `https://<votre-service>.onrender.com/health` et `/admin.html`.
 
 Le serveur écoute sur `PORT` et sur `0.0.0.0`, et expose `/health` pour le contrôle de santé.
+
+### Limites de l'offre gratuite Render
+
+- La base Render Postgres gratuite **expire 30 jours après sa création**. Elle reste inaccessible pendant 14 jours de grâce (pour passer à un plan payant), puis Render la supprime avec toutes ses données. Il faut donc créer une nouvelle base gratuite et mettre à jour `DATABASE_URL` avant l'expiration.
+- Une seule base gratuite active par workspace, 1 Go de stockage, sans sauvegarde automatique.
+- Le Web Service gratuit s'endort après 15 minutes sans trafic ; le réveil prend environ 1 minute à la première requête.
+- Les fichiers ajoutés sur le disque du Web Service sont perdus à chaque redéploiement, redémarrage ou mise en veille.
+
+### Migrer les données SQLite locales vers PostgreSQL (optionnel)
+
+Le fichier `tissus.db` (produits, commandes, comptes, administrateurs) peut être importé dans une base PostgreSQL vide, par exemple une nouvelle base Render via son **External Database URL** :
+
+```powershell
+$env:DATABASE_URL="postgresql://utilisateur:motdepasse@hote:5432/base"
+node migrate-sqlite-to-postgres.js
+```
+
+Le script refuse de migrer si les tables PostgreSQL contiennent déjà des données. L'administrateur local `admin` est conservé avec son mot de passe existant.
 
 ## V3 — fonctionnalités
 
@@ -81,7 +132,7 @@ Le dashboard affiche le nombre de commandes par statut. Le total est recalculé 
 - Dashboard.
 - Gestion des produits, prix, promotions, stocks, photos par URL/chemin, couleurs, références, visibilité et nouveautés.
 - Gestion des commandes et changement de statut.
-- Gestion des catégories (ajout/suppression).
+- Gestion des catégories (ajout, renommage, suppression).
 - Gestion des clients et activation/désactivation.
 - Statistiques de ventes, produits, clients et stock faible.
 - Gestion des administrateurs pour le Super Admin.
@@ -98,10 +149,11 @@ Le dashboard affiche le nombre de commandes par statut. Le total est recalculé 
 
 ## Données
 
-La base SQLite est conservée et enrichie automatiquement. Les anciennes commandes/produits de la V2 restent utilisables autant que possible grâce aux migrations au démarrage.
+- En local, `npm start` utilise SQLite (`tissus.db`), conservée et enrichie automatiquement. Les anciennes commandes/produits de la V2 restent utilisables autant que possible grâce aux migrations au démarrage.
+- En production sur Render, `npm run start:postgres` utilise PostgreSQL (`server-pg.js`) et crée les tables/index au démarrage si nécessaire.
 
 ## Limites restantes
 
-- L'upload direct d'images depuis l'admin n'est pas encore intégré : le champ accepte une URL ou un chemin. Pour une première mise en ligne, utiliser des URLs/chemins d'images déjà hébergés.
+- L'upload direct d'images depuis l'admin n'est pas encore intégré : le champ accepte une URL ou un chemin. Pour une première mise en ligne, utiliser des URLs/chemins d'images déjà hébergés (par exemple sur Cloudinary).
 - Les notifications sont visibles dans le compte client ; un vrai système push/SMS/e-mail pourra être ajouté dans une prochaine version.
-- Pour une boutique à grande échelle, PostgreSQL et un stockage d'images dédié seront préférables à SQLite.
+- L'offre gratuite Render Postgres expire au bout de 30 jours et le Web Service gratuit s'endort après 15 minutes d'inactivité.
